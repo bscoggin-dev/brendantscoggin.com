@@ -24,6 +24,13 @@ export async function pendingCount(db) {
   return Number(await db.prepare("SELECT count(*) AS n FROM messages WHERE digested_at IS NULL").first("n"));
 }
 
+// Messages still undigested after their cutoff: a digest that should have gone out did not (#34).
+export async function staleCount(db, beforeIso) {
+  return Number(
+    await db.prepare("SELECT count(*) AS n FROM messages WHERE digested_at IS NULL AND created_at < ?").bind(beforeIso).first("n"),
+  );
+}
+
 // ids come from pendingMessages (at most 50), well under D1's 100 bound-parameter limit.
 export async function markDigested(db, ids, nowIso) {
   if (ids.length === 0) return;

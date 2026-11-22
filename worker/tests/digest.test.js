@@ -100,3 +100,16 @@ test(`runDigest lists at most ${DIGEST_LIMIT} and marks only those`, async () =>
   assert.match(EMAIL.sent[0].text, /and 3 more/);
   assert.equal(await pendingCount(db), 3);
 });
+
+test("checkStale counts only undigested messages older than STALE_HOURS (#34)", async () => {
+  const { checkStale, STALE_HOURS } = await import("../digest.js");
+  const { markDigested } = await import("../db.js");
+  const db = createFakeD1();
+  const oldId = await insertMessage(db, msg(1), hoursAgo(STALE_HOURS + 1));
+  const oldDone = await insertMessage(db, msg(2), hoursAgo(STALE_HOURS + 2));
+  await insertMessage(db, msg(3), hoursAgo(1));
+  await markDigested(db, [oldDone], hoursAgo(1));
+  assert.equal(await checkStale({ DB: db }, now), 1);
+  await markDigested(db, [oldId], now.toISOString());
+  assert.equal(await checkStale({ DB: db }, now), 0);
+});

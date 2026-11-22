@@ -121,3 +121,16 @@ test("D1 throwing redirects error=server", async () => {
   db.failNext = new Error("D1 down");
   assert.equal(loc(await call(post(), db)), "/contact.html?error=server");
 });
+
+test("GET /api/contact/health reports the stale count without message content (#34)", async () => {
+  const { insertMessage } = await import("../db.js");
+  const db = createFakeD1();
+  let r = await handleContact(new Request("https://x/api/contact/health"), { DB: db }, now);
+  assert.deepEqual(await r.json(), { ok: true, stale: 0 });
+  await insertMessage(db, { ...fields, message: "secret" }, "2026-11-05T12:00:00.000Z");
+  r = await handleContact(new Request("https://x/api/contact/health"), { DB: db }, now);
+  const body = await r.text();
+  assert.equal(r.status, 200);
+  assert.deepEqual(JSON.parse(body), { ok: false, stale: 1 });
+  assert.ok(!body.includes("secret"));
+});

@@ -4,6 +4,7 @@ import { validateSubmission } from "./validate.js";
 import { pickImage } from "./images.js";
 import { insertMessage, countSince } from "./db.js";
 import { verifyTurnstile } from "./turnstile.js";
+import { checkStale } from "./digest.js";
 
 export const HOURLY_CAP = 30;
 
@@ -11,6 +12,15 @@ const redirect = (query) => new Response(null, { status: 303, headers: { Locatio
 
 export async function handleContact(request, env, now = new Date(), rand = Math.random, manifest = {}, verify = verifyTurnstile) {
   const url = new URL(request.url);
+  // Read-only health check: how many messages are older than the digest window and still
+  // undigested. Counts only, no message content. ok=false means the digest is failing (#34).
+  if (url.pathname === "/api/contact/health" && request.method === "GET") {
+    const stale = await checkStale(env, now);
+    return new Response(JSON.stringify({ ok: stale === 0, stale }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    });
+  }
   if (url.pathname !== "/api/contact") return new Response("Not found", { status: 404 });
   if (request.method !== "POST") return new Response("Method not allowed", { status: 405, headers: { Allow: "POST" } });
 
