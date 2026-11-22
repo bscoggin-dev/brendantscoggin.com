@@ -13,10 +13,10 @@ export const RECIPIENT = "brendantscoggin@gmail.com";
 // the default interval is 24h, plus one hourly cron tick of slack (arch review #34).
 export const STALE_HOURS = 25;
 
-export async function checkStale(env, now) {
+export async function checkStale(env, now, { log = true } = {}) {
   const cutoff = new Date(now.getTime() - STALE_HOURS * 3600e3).toISOString();
   const stale = await staleCount(env.DB, cutoff);
-  if (stale > 0) console.error(`contact: ${stale} message(s) undigested for more than ${STALE_HOURS}h; the digest email is not going out`);
+  if (log && stale > 0) console.error(`contact: ${stale} message(s) undigested for more than ${STALE_HOURS}h; the digest email is not going out`);
   return stale;
 }
 
