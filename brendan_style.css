@@ -971,6 +971,25 @@ img {
 }
 .video-links { font-size: 0.9rem; margin-top: 0.2rem; }
 
+/* A video file hosted on the site (work-im-doing entries) */
+.video-file { margin: 1.25rem 0 0.5rem; max-width: 560px; }
+.video-file video {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    display: block;
+    border-radius: 12px;
+    border: 1px solid var(--border-color);
+    box-shadow: var(--shadow-premium);
+    background: #000;
+}
+.video-file figcaption {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    margin-top: 0.45rem;
+    line-height: 1.4;
+}
+
 .photo-single { max-width: 30rem; margin: 1.25rem 0 0.5rem; }
 .photo-portrait { max-width: 19rem; }
 figcaption a { color: var(--accent-emerald); }
